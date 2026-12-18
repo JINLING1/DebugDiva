@@ -4,6 +4,11 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  unpdf@1.8.0:
+    hash: dbb59ef6ffd7040d7b6ba7b87f0943739e02e1552397ecf4657c58704bc26da5
+    path: patches/unpdf@1.8.0.patch
+
 importers:
 
   .:
@@ -37,7 +42,7 @@ importers:
         version: 6.0.0
       unpdf:
         specifier: 1.8.0
-        version: 1.8.0
+        version: 1.8.0(patch_hash=dbb59ef6ffd7040d7b6ba7b87f0943739e02e1552397ecf4657c58704bc26da5)
       vue-virtual-scroller:
         specifier: 2.0.0-beta.8
         version: 2.0.0-beta.8(vue@3.5.29(typescript@5.9.3))
@@ -5117,7 +5122,7 @@ snapshots:
 
   universalify@2.0.1: {}
 
-  unpdf@1.8.0: {}
+  unpdf@1.8.0(patch_hash=dbb59ef6ffd7040d7b6ba7b87f0943739e02e1552397ecf4657c58704bc26da5): {}
 
   unplugin-auto-import@19.3.0(@vueuse/core@10.11.1(vue@3.5.29(typescript@5.9.3))):
     dependencies:
