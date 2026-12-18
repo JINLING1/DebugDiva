@@ -330,14 +330,6 @@ const parsePdfText = async (bytes: Uint8Array, maxLength: number) => {
 		if (/password|encrypted/i.test(message)) {
 			throw new FileParseError('ENCRYPTED_DOCUMENT', '暂不支持加密 PDF', 422);
 		}
-		// 只记录异常类型与消息（不含文件内容），便于在 Cloudflare 日志中定位运行时问题。
-		console.error(
-			JSON.stringify({
-				event: 'pdf_parse_failed',
-				name: cause instanceof Error ? cause.name : typeof cause,
-				message: message.slice(0, 300),
-			}),
-		);
 		throw new FileParseError('PARSE_FAILED', 'PDF 解析失败', 422);
 	} finally {
 		await pdf?.cleanup();
