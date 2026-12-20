@@ -141,7 +141,7 @@ functions/_shared/                   模型映射、解析器、视觉与 API �
 
 ## 本地开发
 
-建议使用 Node.js 22+ 和 pnpm 10+。`unpdf` 当前版本要求 Node.js 22。
+建议使用 Node.js 22 或 24+（Vitest 4 不支持 Node.js 23）和 pnpm 10+。`unpdf` 当前版本要求 Node.js 22。
 
 ```bash
 pnpm install --frozen-lockfile

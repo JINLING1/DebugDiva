@@ -1,2 +1,8 @@
 patchedDependencies:
   unpdf@1.8.0: patches/unpdf@1.8.0.patch
+
+# 安全修复：强制升级仅能通过传递依赖获得补丁的包（均为开发依赖）。
+overrides:
+  terser@<5.51.3: ^5.51.3
+  js-beautify>glob: ^14.0.6
+  minimatch@>=7.0.0 <11.0.8: ^11.0.8
