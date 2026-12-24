@@ -4,3 +4,10 @@ pages_build_output_dir = "./dist"
 
 [vars]
 DASHSCOPE_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+
+# 接口限流计数。创建数据库后填入 database_id 并取消注释，步骤见 docs/deployment.md。
+# [[d1_databases]]
+# binding = "RATE_LIMIT_DB"
+# database_name = "debugdiva-rate-limit"
+# database_id = ""
+# migrations_dir = "migrations"
