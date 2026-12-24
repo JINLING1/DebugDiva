@@ -20,6 +20,8 @@
     "src/**/*.vue",
     "functions/**/*.ts",
     "eval/**/*.ts",
+    "e2e/**/*.ts",
+    "playwright.config.ts",
     "vite-env.d.ts",
     "vitest.config.ts"
   ]

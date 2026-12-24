@@ -1,3 +1,4 @@
+<!-- eslint-disable vue/require-toggle-inside-transition -->
 <template>
 	<div class="composer-layer" :class="dialogState">
 		<transition name="chat-transition">

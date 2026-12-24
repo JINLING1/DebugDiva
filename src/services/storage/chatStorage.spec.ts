@@ -178,7 +178,7 @@ describe('chat storage', () => {
 		saveChatSessions(storage, [session]);
 
 		const raw = storage.getItem(CHAT_SESSIONS_STORAGE_KEY) || '';
-		expect(raw).not.toMatch(/sk-|rawBase64|base64|blob:|previewUrl|\"file\":/i);
+		expect(raw).not.toMatch(/sk-|rawBase64|base64|blob:|previewUrl|"file":/i);
 		const [stored] = JSON.parse(raw);
 		expect(stored.activeAttachmentIds).toEqual(['a', 'b', 'c']);
 		expect(stored.messages[0]).toMatchObject({

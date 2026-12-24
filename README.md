@@ -172,8 +172,10 @@ Vite 中间件复用生产 Function 的校验和错误协议。所有密钥只�
 常用校验命令：
 
 ```bash
+pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:e2e   # 首次运行前执行 pnpm exec playwright install chromium，或设置 E2E_BROWSER_CHANNEL=chrome / msedge
 pnpm build
 git diff --check
 ```
@@ -259,3 +261,7 @@ Cloudflare Pages 的构建、Functions 和服务端配置见 [部署说明](docs
 ## 测试
 
 测试覆盖 SSE parser、模型映射、上下文过滤、存储校验与恢复、附件解析、视觉结果、摘要规划、组件事件、完整 Pinia 流程、会话导出和本地数据清理。应用级 smoke 测试为未知路由安装 fetch guard，确保不会误调用真实 API。
+
+端到端测试（Playwright）覆盖“上传 PDF → 解析 → 提问”和“大文档检索 → 点击引用”两条主流程，文件解析走真实服务端代码，模型接口全部拦截。
+
+GitHub Actions 在每个 PR 上运行 lint、类型检查、单元测试、构建和端到端测试，并在 Cloudflare 预览部署完成后对真实 Workers 环境验证 PDF 解析（`scripts/smoke-deployment.mjs`）。

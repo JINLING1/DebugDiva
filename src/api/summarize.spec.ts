@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 
 import { describe, expect, it, vi } from 'vitest';
-import { AppError } from '../services/errors/AppError';
 import type { ConversationSummary } from '../types/chat';
 import {
 	MAX_SUMMARY_ITEM_LENGTH,

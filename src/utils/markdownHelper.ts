@@ -1,4 +1,4 @@
-import MarkdownIt from 'markdown-it';
+import MarkdownIt, { type RendererRule } from 'markdown-it';
 import hljs from './highlighter';
 import multiMdTable from 'markdown-it-multimd-table';
 import DOMPurify from 'dompurify';
@@ -23,26 +23,12 @@ const md = new MarkdownIt({
 }).use(multiMdTable);
 
 //提取原生的 fence 渲染方法
-const defaultRender =
-	md.renderer.rules.fence ||
-	function (
-		tokens: any,
-		idx: any,
-		options: any,
-		env: any,
-		self: { renderToken: (arg0: any, arg1: any, arg2: any) => any },
-	) {
-		return self.renderToken(tokens, idx, options);
-	};
+const defaultRender: RendererRule =
+	md.renderer.rules.fence ??
+	((tokens, idx, options, _env, self) => self.renderToken(tokens, idx, options));
 
 //拦截 fence，重写代码块的渲染:加上复制按钮
-md.renderer.rules.fence = function (
-	tokens: { [x: string]: any },
-	idx: string | number,
-	options: any,
-	env: any,
-	self: any,
-) {
+md.renderer.rules.fence = function (tokens, idx, options, env, self) {
 	const token = tokens[idx];
 	const code = token.content;
 
@@ -82,7 +68,7 @@ md.inline.ruler.before('link', 'citation_ref', (state, silent) => {
 	return true;
 });
 
-md.renderer.rules.citation_ref = (tokens: { [x: string]: any }, idx: number) => {
+md.renderer.rules.citation_ref = (tokens, idx) => {
 	const index = Number(tokens[idx].meta.index);
 	return `<sup class="citation-ref" data-citation="${index}" role="button" tabindex="0" title="查看引用 ${index}">[${index}]</sup>`;
 };

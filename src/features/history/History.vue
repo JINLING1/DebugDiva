@@ -53,7 +53,7 @@
 <script lang="ts" setup>
 import { ref, nextTick } from 'vue';
 import { storeToRefs } from 'pinia';
-import { ElMessage, ElMessageBox } from 'element-plus';
+import { ElMessage, ElMessageBox, type InputInstance } from 'element-plus';
 import { ChatDotRound, Delete, Download, Edit, Plus } from '@element-plus/icons-vue';
 import { useChatStore } from '../../store/chat';
 import { loadAttachmentResults } from '../../services/storage/attachmentStorage';
@@ -69,7 +69,7 @@ const { startNewChat, switchSession, updateSessionTitle, deleteSession } = chatS
 
 const editingId = ref<string | null>(null);
 const editTitleText = ref('');
-const editInputRef = ref<any>(null);
+const editInputRef = ref<InputInstance[] | null>(null);
 
 //进入编辑模式
 const startEdit = (session: ChatSession) => {
