@@ -254,7 +254,7 @@ Cloudflare Pages 的构建、Functions 和服务端配置见 [部署说明](docs
 - 图片原图不设置额外的应用级总容量，实际可用空间受浏览器配额和用户设备限制。
 - 会话约 4MB、附件解析结果约 2MB、摘要约 512KB、设置约 16KB，达到上限后需导出并清理。
 - Cloudflare `request.formData()` 在请求缺少可信 `Content-Length` 时会先解析 multipart，再按 `File.size` 二次拒绝；生产环境仍依赖平台请求上限作为第一道保护。
-- 当前前端主包仍较大，Vite 构建会提示 chunk 超过 500KB；后续可按路由和 Markdown / 解析依赖做按需加载。
+- Element Plus、图标和 highlight.js 语言包均按需引入（gzip 后 JS 约 278KB、CSS 约 16KB）；未收录的语言按纯文本显示。Markdown 渲染仍在主包中，Vite 会提示 chunk 超过 500KB。
 
 ## 测试
 
