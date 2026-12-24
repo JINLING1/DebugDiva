@@ -1,5 +1,5 @@
-// DebugDiva RAG 评测集 v3：100 题。语料与许可见 SOURCES.md，格式见 ../README.md
-// 题型配比：factual 30 / keyword 20 / multi_section 14 / follow_up 8 / paraphrase 18 / no_answer 10
+// DebugDiva RAG 评测集 v4：120 题。语料与许可见 SOURCES.md，格式见 ../README.md
+// 题型配比：factual 30 / keyword 20 / multi_section 14 / follow_up 8 / paraphrase 18 / no_answer 30
 // factual
 {"id":"f01","type":"factual","question":"JavaScript 什么时候会抛出 too much recursion？","answer":"出现过于深层的递归或无尽递归（缺少终止条件）时。","evidence":[{"doc":"mdn-js-errors.md","quote":"当出现过于深层的递归或无尽递归时，JavaScript 将会抛出此错误"}]}
 {"id":"f02","type":"factual","question":"为什么 JS 数组长度不能超过 2^32 - 1？","answer":"Array 和 ArrayBuffer 的 length 被定义为 32 位无符号整数。","evidence":[{"doc":"mdn-js-errors.md","quote":"Array 和 ArrayBuffer 的 length（长度）属性被定义为一个 32 位无符号整形"}]}
@@ -106,3 +106,23 @@
 {"id":"p16","type":"paraphrase","question":"请求里没告诉服务器正文有多长，服务器直接拒了，是哪个状态码？","answer":"411 Length Required。","evidence":[{"doc":"mdn-http-status.pdf","quote":"由于缺少确定的Content-Length 首部字段"}]}
 {"id":"p17","type":"paraphrase","question":"Node 删文件夹的时候说里面还有东西删不掉，这是什么错误？","answer":"ENOTEMPTY（Directory not empty）。","evidence":[{"doc":"node-errors.md","quote":"`ENOTEMPTY` (Directory not empty): A directory with entries was the target"}]}
 {"id":"p18","type":"paraphrase","question":"Node 往某个文件里写东西，提示我没有权限，对应哪个错误码？","answer":"EACCES（Permission denied）。","evidence":[{"doc":"node-errors.md","quote":"`EACCES` (Permission denied): An attempt was made to access a file in a way"}]}
+{"id":"n11","type":"no_answer","question":"HTTP 状态码 522 是什么意思？（Cloudflare）","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n12","type":"no_answer","question":"Laravel 返回 419 Page Expired 是什么原因？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n13","type":"no_answer","question":"Nginx 日志里的状态码 444 表示什么？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n14","type":"no_answer","question":"Node.js 报 ENOSPC: System limit for number of file watchers reached 怎么解决？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n15","type":"no_answer","question":"spawn 子进程时报 ENOMEM 是什么意思？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n16","type":"no_answer","question":"升级 Node 17 之后构建报 ERR_OSSL_EVP_UNSUPPORTED 怎么办？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n17","type":"no_answer","question":"Node 报 JavaScript heap out of memory，怎么调大内存？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n18","type":"no_answer","question":"structuredClone 抛 DataCloneError 是为什么？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n19","type":"no_answer","question":"控制台出现 ResizeObserver loop completed with undelivered notifications 需要处理吗？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n20","type":"no_answer","question":"localStorage 写入时报 QuotaExceededError 怎么办？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n21","type":"no_answer","question":"前端请求报 No Access-Control-Allow-Origin header is present，后端要怎么配置？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n22","type":"no_answer","question":"HTTPS 页面里加载 HTTP 资源被拦截（Mixed Content）怎么解决？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n23","type":"no_answer","question":"npm install 报 ERESOLVE unable to resolve dependency tree 怎么办？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n24","type":"no_answer","question":"Webpack 报 Module not found: Can't resolve 是什么原因？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n25","type":"no_answer","question":"PostgreSQL 报 deadlock detected 应该怎么排查？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n26","type":"no_answer","question":"Go 程序 panic: invalid memory address or nil pointer dereference 是什么原因？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n27","type":"no_answer","question":"Redis 报 MISCONF Redis is configured to save RDB snapshots 怎么处理？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n28","type":"no_answer","question":"Kubernetes 的 Pod 一直 CrashLoopBackOff 怎么排查？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n29","type":"no_answer","question":"读取软链接时报 ELOOP: too many symbolic links 是什么意思？","answer":"文档中没有相关内容。","evidence":[]}
+{"id":"n30","type":"no_answer","question":"HSTS 的 max-age 应该设置多大？","answer":"文档中没有相关内容。","evidence":[]}

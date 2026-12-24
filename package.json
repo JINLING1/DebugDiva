@@ -15,7 +15,8 @@
     "test:watch": "vitest",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "eval:rag": "tsx eval/rag/run.ts",
-    "eval:rag:prepare": "tsx eval/rag/scripts/prepare-main.ts"
+    "eval:rag:prepare": "tsx eval/rag/scripts/prepare-main.ts",
+    "eval:rag:answers": "tsx eval/rag/answers.ts"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
