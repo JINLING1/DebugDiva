@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { createTinyPdf } from '../scripts/tinyPdf.mjs';
 
 /**
- * 文件解析走真实的服务端代码（Vite 中间件）；模型相关接口全部拦截，不会产生费用。
+ * 文件解析走真实的服务端代码（vite preview 中间件）；模型相关接口全部拦截，不会产生费用。
  * 未列出的接口直接失败，避免误调用真实服务。
  */
 const mockModelApis = async (page: Page, answer: string) => {
