@@ -1,5 +1,5 @@
 import MarkdownIt from 'markdown-it';
-import hljs from 'highlight.js';
+import hljs from './highlighter';
 import multiMdTable from 'markdown-it-multimd-table';
 import DOMPurify from 'dompurify';
 

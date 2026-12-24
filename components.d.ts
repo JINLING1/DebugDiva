@@ -26,7 +26,6 @@ declare module 'vue' {
     MessageList: typeof import('./src/components/chat/MessageList.vue')['default']
     ModelSelector: typeof import('./src/components/chat/ModelSelector.vue')['default']
     Nav: typeof import('./src/components/Nav.vue')['default']
-    RouterLink: typeof import('vue-router')['RouterLink']
-    RouterView: typeof import('vue-router')['RouterView']
+    RetrievalTraceDetails: typeof import('./src/components/chat/RetrievalTraceDetails.vue')['default']
   }
 }
