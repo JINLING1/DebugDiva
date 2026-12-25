@@ -1,6 +1,8 @@
 # DebugDiva v2
 
-DebugDiva v2 是一个基于 Vue 3、TypeScript、Pinia 和 Cloudflare Pages Functions 的 AI 对话应用。前端负责流式交互、附件状态和本地数据管理，服务端统一编排 DeepSeek、文档解析与千问图片理解能力。
+**在线体验：<https://debugdiva.pages.dev>**
+
+DebugDiva v2 是一个基于 Vue 3、TypeScript、Pinia 和 Cloudflare Pages Functions 的 AI 对话应用。前端负责流式交互、附件状态、本地文档检索（RAG）和数据管理，服务端统一编排 DeepSeek、文档解析、千问图片理解与检索模型。
 
 项目采用可替换 Provider、统一消息协议和明确的前后端安全边界，并通过浏览器持久化与自动化测试保证复杂交互的可维护性。
 
@@ -90,6 +92,10 @@ flowchart LR
     View --> Attach["useAttachments"]
     Store --> ChatProvider["ChatProvider"]
     Store --> Memory["useConversationMemory"]
+    Store --> Retrieve["本地检索\nBM25 + 向量 + RRF"]
+    Attach -->|"切块 / 建索引"| Retrieve
+    Retrieve <--> RagDB[("IndexedDB 文档索引")]
+    Retrieve --> RagProvider["RAG API Client"]
     Attach --> FileClient["File API Client"]
     Attach --> VisionProvider["VisionProvider"]
     Store <--> Local[("版本化 localStorage")]
@@ -103,26 +109,30 @@ flowchart LR
     FileAPI["POST /api/files/parse"]
     VisionAPI["POST /api/vision/analyze"]
     SummaryAPI["POST /api/summarize"]
+    RagAPI["POST /api/rag/*\nembed · rerank · rewrite"]
   end
 
   ChatProvider --> ChatAPI
   FileClient --> FileAPI
   VisionProvider --> VisionAPI
   Memory --> SummaryAPI
+  RagProvider --> RagAPI
   ChatAPI --> DeepSeek["DeepSeek API"]
   SummaryAPI --> DeepSeek
   VisionAPI --> Qwen["阿里云百炼 qwen3.6-flash"]
   FileAPI --> Parsers["unpdf + fflate + saxes"]
+  RagAPI --> Silicon["硅基流动\n（向量化、重排序可切换百炼）"]
 
   Secrets["API Key\n仅存在于服务端"] -.安全边界.-> Pages
 ```
 
-四条主要数据流：
+五条主要数据流：
 
 1. 聊天：组件事件 → Pinia → `DeepSeekChatProvider` → `/api/chat` → SSE 增量渲染。
-2. 文档：浏览器临时上传原文件 → `/api/files/parse` → 返回提取文本 → 作为附件上下文注入聊天。
+2. 文档：浏览器临时上传原文件 → `/api/files/parse` → 返回提取文本；提取后在本地切块并建立索引。激活文档合计不超过 12,000 字符时全文注入聊天，超过则走检索。
 3. 图片：浏览器选择原图并输入问题 → 消息接受后保存原图到 IndexedDB 并清空输入区 → 调用 `/api/vision/analyze` → 千问返回结构化文字分析 → DeepSeek 只接收文字并生成最终回答；历史图片可点击放大。
 4. 摘要：对话超过阈值后后台调用 `/api/summarize`；下一轮上下文按“能力指令 → 摘要 → 激活附件 → 最近消息”组装。
+5. 检索：走检索时，浏览器调用 `/api/rag/rewrite` 改写问题；文档已有向量时调用 `/api/rag/embed` 向量化查询，否则只用 BM25。本地检索的候选经 `/api/rag/rerank` 重排序后，只把相关片段注入聊天。任一接口失败都会降级继续；索引不可用的文档退回截断全文注入。
 
 ## 目录与职责
 
@@ -132,11 +142,13 @@ src/features/chat/ChatView.vue       Pinia、浏览器副作用与组件的薄�
 src/providers/                       Chat / Vision Provider 实现
 src/composables/                     附件与长对话记忆编排
 src/services/context/                上下文、摘要与附件文本组装
+src/services/rag/                    切块索引、混合检索、片段挑选与引用回填
 src/services/storage/                版本化持久化、校验与容量保护
 src/services/export/                 会话安全导出
 src/store/                            会话和设置状态机
-functions/api/                       四个 Cloudflare Pages Functions
+functions/api/                       七个 Cloudflare Pages Functions
 functions/_shared/                   模型映射、解析器、视觉与 API 生命周期
+eval/rag/                            检索评测集与评测脚本
 ```
 
 ## 本地开发
