@@ -310,6 +310,7 @@ export const createConversationExportFilename = (
 ): string => {
 	let safeTitle = title
 		.normalize('NFKC')
+		// eslint-disable-next-line no-control-regex -- 有意移除文件名中的控制字符
 		.replace(/[<>:"/\\|?*\u0000-\u001f\u007f-\u009f]/g, '-')
 		.replace(/\s+/g, ' ')
 		.replace(/-+/g, '-')

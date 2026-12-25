@@ -441,6 +441,9 @@ const ragDevProxy = env => ({
 	},
 });
 
+/** 让 `vite preview` 也提供这些接口，E2E 可以直接测试构建产物。 */
+const withPreview = plugin => ({ ...plugin, configurePreviewServer: plugin.configureServer });
+
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, '.', '');
 
@@ -448,11 +451,13 @@ export default defineConfig(({ mode }) => {
 		envPrefix: 'PUBLIC_',
 		plugins: [
 			vue(),
-			fileParseDevProxy(),
-			visionAnalyzeDevProxy(env),
-			summarizeDevProxy(env),
-			ragDevProxy(env),
-			deepSeekDevProxy(env),
+			...[
+				fileParseDevProxy(),
+				visionAnalyzeDevProxy(env),
+				summarizeDevProxy(env),
+				ragDevProxy(env),
+				deepSeekDevProxy(env),
+			].map(withPreview),
 			AutoImport({ resolvers: [ElementPlusResolver()] }),
 			Components({ resolvers: [ElementPlusResolver()] }),
 		],
