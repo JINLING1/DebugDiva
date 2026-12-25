@@ -7,6 +7,8 @@ describe('answerMetrics', () => {
 		'根据提供的资料，文档并未提及 HTTP 499 状态码。',
 		'抱歉，检索片段中未包含关于 Redis 的说明。',
 		'没有找到与该问题相关的内容。',
+		'文档中没有答案。',
+		'资料中找不到相关内容。',
 	])('detects refusal: %s', text => expect(isRefusal(text)).toBe(true));
 
 	it.each([
@@ -26,6 +28,8 @@ describe('answerMetrics', () => {
 	it('reads the final verdict and ignores thinking text', () => {
 		expect(parseCorrectness('<think>"correctness":"wrong"</think>{"correctness": "correct"}')).toBe('correct');
 		expect(parseCorrectness('不确定')).toBeUndefined();
+		expect(parseCorrectness('{"correctness":"correct|partial|wrong"}')).toBeUndefined();
+		expect(parseGrounded('{"grounded": trueish}')).toBeUndefined();
 		expect(parseGrounded('```json\n{"reason":"x","grounded": false}\n```')).toBe(false);
 	});
 });

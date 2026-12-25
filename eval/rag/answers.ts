@@ -19,6 +19,7 @@ import { buildChatContext } from '../../src/services/context/buildChatContext';
 import { CHAT_CAPABILITY_SYSTEM_PROMPT } from '../../src/services/context/detectImageGenerationIntent';
 import { collectCitations } from '../../src/services/rag/citations';
 import type { RetrievedPassage } from '../../src/services/rag/documentIndex';
+import { RAG_FULLTEXT_THRESHOLD } from '../../src/services/rag/routing';
 import type { ChatMessage } from '../../src/types/chat';
 import {
 	countEvidenceCitations,
@@ -131,6 +132,11 @@ const main = async () => {
 	const baseUrl = process.env.SILICONFLOW_BASE_URL || 'https://api.siliconflow.cn/v1';
 
 	const documents = await loadDocuments(suiteDir);
+	// 应用对小文档直接注入全文、不走检索，用检索流程评测会得到与应用不符的结果
+	const totalLength = [...documents.values()].reduce((sum, { text }) => sum + Array.from(text).length, 0);
+	if (totalLength <= RAG_FULLTEXT_THRESHOLD) {
+		throw new Error(`该评测集文档合计 ${totalLength} 字符，应用会全文注入；本脚本只评测检索流程`);
+	}
 	const items = parseDataset(await readFile(join(suiteDir, 'dataset.jsonl'), 'utf8'));
 	const resolved = resolveItems(items, documents);
 
@@ -151,10 +157,14 @@ const main = async () => {
 	const answerer = await chat('answer', args['answer-model']);
 	const judge = await chat('judge', args['judge-model']);
 
-	const limit = Number(args.limit) || resolved.length;
-	// 抽样时按固定间隔取，保证覆盖各题型
-	const step = Math.max(1, Math.floor(resolved.length / limit));
-	const selected = resolved.map((_, index) => index).filter(index => index % step === 0).slice(0, limit);
+	const limit = args.limit === undefined ? resolved.length : Number(args.limit);
+	if (!Number.isInteger(limit) || limit < 1) throw new Error('--limit 必须是正整数');
+	// 各题型轮流取一题，小样本也能覆盖所有题型
+	const queues = Object.values(groupBy(resolved.map(({ item }, index) => ({ type: item.type, index })), row => row.type));
+	const selected = Array.from({ length: Math.max(...queues.map(queue => queue.length)) })
+		.flatMap((_, round) => queues.flatMap(queue => queue[round]?.index ?? []))
+		.slice(0, limit)
+		.sort((a, b) => a - b);
 	let done = 0;
 
 	const evaluate = async (index: number): Promise<Outcome> => {
@@ -246,7 +256,7 @@ const main = async () => {
 	const isCorrect = (value?: Correctness) => value === 'correct';
 	const unparsed =
 		answerable.length - judged.length + (answerable.length - closed.length) +
-		answerable.filter(outcome => !outcome.refused && outcome.grounded === undefined).length;
+		answerable.filter(outcome => outcome.groundedReply !== undefined && outcome.grounded === undefined).length;
 
 	const report = [
 		`# RAG 生成评测：${args.suite}`,
@@ -266,7 +276,7 @@ const main = async () => {
 				['回答正确率', percent(rate(judged, row => isCorrect(row.correctness))), `有答案的 ${judged.length} 题中判为 correct`],
 				['回答部分正确', percent(rate(judged, row => row.correctness === 'partial')), ''],
 				['闭卷正确率（对照）', percent(rate(closed, row => isCorrect(row.closedBook))), '同一模型不提供资料'],
-				['忠于资料', percent(rate(checked, row => row.grounded === true)), `未拒答的 ${checked.length} 个回答中，技术事实全部有资料支持`],
+				['忠于资料', percent(rate(checked, row => row.grounded === true)), `未拒答且评审结论可解析的 ${checked.length} 个回答中，技术事实全部有资料支持`],
 				['引用命中证据', percent(rate(answered, row => row.evidenceCited > 0)), `证据已注入且未拒答的 ${answered.length} 题中，至少一处引用指向标注证据所在片段`],
 				['没有任何引用', percent(rate(answered, row => row.cited === 0)), '分母同上'],
 				['编造引用编号', `${outcomes.reduce((sum, row) => sum + row.invalid, 0)} 处`, '应用会自动删除'],
@@ -317,7 +327,7 @@ const main = async () => {
 		'utf8',
 	);
 	console.log(report);
-	console.log(`报告已写入 ${relative(root, outPath)}；本次调用回答模型 ${answerer.requested} 次，评审模型 ${judge.requested} 次`);
+	console.log(`报告已写入 ${relative(root, outPath)}；本次请求回答模型 ${answerer.requested} 次，评审模型 ${judge.requested} 次（含重试）`);
 };
 
 main().catch(error => {

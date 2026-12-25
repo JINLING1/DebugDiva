@@ -1,11 +1,11 @@
 /**
- * 生成评测用对话缓存：按“模型 + 完整消息 + 参数”的 SHA-256 缓存（temperature = 0）。
+ * 生成评测用对话缓存：按“接口地址 + 模型 + 完整消息 + 参数”的 SHA-256 缓存（temperature = 0）。
  * 免费模型有限流，遇到 429 / 5xx 时退避重试。缓存目录已 gitignore。
  */
 
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 
 export interface ChatTurn {
@@ -16,6 +16,7 @@ export interface ChatTurn {
 export interface CachedChat {
 	readonly model: string;
 	complete(messages: readonly ChatTurn[], maxTokens: number): Promise<string>;
+	/** 实际发出的 HTTP 请求数，包含重试。 */
 	readonly requested: number;
 	save(): Promise<void>;
 }
@@ -37,10 +38,13 @@ export const createCachedChat = async (
 		? JSON.parse(await readFile(cachePath, 'utf8'))
 		: {};
 	let requested = 0;
+	let saving: Promise<void> = Promise.resolve();
+	const endpoint = `${baseUrl.replace(/\/+$/, '')}/chat/completions`;
 
 	/** 返回 undefined 表示可重试的失败；空字符串表示模型没有给出最终内容（例如思考耗尽了长度）。 */
 	const attemptOnce = async (messages: readonly ChatTurn[], maxTokens: number) => {
-		const response = await fetch(`${baseUrl.replace(/\/$/, '')}/chat/completions`, {
+		requested += 1;
+		const response = await fetch(endpoint, {
 			method: 'POST',
 			headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
 			body: JSON.stringify({
@@ -78,7 +82,7 @@ export const createCachedChat = async (
 				if (error instanceof Error && error.name === 'TimeoutError') timeouts += 1;
 				if (timeouts >= MAX_TIMEOUTS) return '';
 			}
-			await sleep(Math.min(30_000, 2_000 * 2 ** (attempt - 1)));
+			if (attempt < MAX_ATTEMPTS) await sleep(Math.min(30_000, 2_000 * 2 ** (attempt - 1)));
 		}
 		throw new Error(`${model} 重试 ${MAX_ATTEMPTS} 次后仍失败`);
 	};
@@ -89,16 +93,21 @@ export const createCachedChat = async (
 			return requested;
 		},
 		async complete(messages, maxTokens) {
-			const key = createHash('sha256').update(JSON.stringify([model, messages, maxTokens])).digest('hex');
-			if (cache[key] === undefined) {
-				cache[key] = await request(messages, maxTokens);
-				requested += 1;
-			}
+			const content = createHash('sha256').update(JSON.stringify([model, messages, maxTokens])).digest('hex');
+			const key = createHash('sha256').update(`${endpoint}\u0000${content}`).digest('hex');
+			cache[key] ??= await request(messages, maxTokens);
 			return cache[key];
 		},
-		async save() {
-			await mkdir(dirname(cachePath), { recursive: true });
-			await writeFile(cachePath, JSON.stringify(cache), 'utf8');
+		save() {
+			// 串行保存并原子替换，避免并发写入损坏文件
+			const write = async () => {
+				await mkdir(dirname(cachePath), { recursive: true });
+				const temporary = `${cachePath}.tmp`;
+				await writeFile(temporary, JSON.stringify(cache), 'utf8');
+				await rename(temporary, cachePath);
+			};
+			saving = saving.then(write, write);
+			return saving;
 		},
 	};
 };
