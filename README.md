@@ -121,7 +121,7 @@ flowchart LR
   SummaryAPI --> DeepSeek
   VisionAPI --> Qwen["阿里云百炼 qwen3.6-flash"]
   FileAPI --> Parsers["unpdf + fflate + saxes"]
-  RagAPI --> Silicon["硅基流动（默认）/ 百炼"]
+  RagAPI --> Silicon["硅基流动\n（向量化、重排序可切换百炼）"]
 
   Secrets["API Key\n仅存在于服务端"] -.安全边界.-> Pages
 ```
@@ -129,10 +129,10 @@ flowchart LR
 五条主要数据流：
 
 1. 聊天：组件事件 → Pinia → `DeepSeekChatProvider` → `/api/chat` → SSE 增量渲染。
-2. 文档：浏览器临时上传原文件 → `/api/files/parse` → 返回提取文本；小文档全文注入聊天，大文档在本地切块并建立索引。
+2. 文档：浏览器临时上传原文件 → `/api/files/parse` → 返回提取文本；提取后在本地切块并建立索引。激活文档合计不超过 12,000 字符时全文注入聊天，超过则走检索。
 3. 图片：浏览器选择原图并输入问题 → 消息接受后保存原图到 IndexedDB 并清空输入区 → 调用 `/api/vision/analyze` → 千问返回结构化文字分析 → DeepSeek 只接收文字并生成最终回答；历史图片可点击放大。
 4. 摘要：对话超过阈值后后台调用 `/api/summarize`；下一轮上下文按“能力指令 → 摘要 → 激活附件 → 最近消息”组装。
-5. 检索：对大文档提问时，浏览器调用 `/api/rag/rewrite` 改写问题、`/api/rag/embed` 向量化查询，在本地完成混合检索，再经 `/api/rag/rerank` 重排序，只把相关片段注入聊天。
+5. 检索：走检索时，浏览器调用 `/api/rag/rewrite` 改写问题；文档已有向量时调用 `/api/rag/embed` 向量化查询，否则只用 BM25。本地检索的候选经 `/api/rag/rerank` 重排序后，只把相关片段注入聊天。任一接口失败都会降级继续；索引不可用的文档退回截断全文注入。
 
 ## 目录与职责
 
