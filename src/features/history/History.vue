@@ -54,6 +54,7 @@
 import { ref, nextTick } from 'vue';
 import { storeToRefs } from 'pinia';
 import { ElMessage, ElMessageBox } from 'element-plus';
+import { ChatDotRound, Delete, Download, Edit, Plus } from '@element-plus/icons-vue';
 import { useChatStore } from '../../store/chat';
 import { loadAttachmentResults } from '../../services/storage/attachmentStorage';
 import { downloadConversationExport } from '../../services/export/conversationExport';
