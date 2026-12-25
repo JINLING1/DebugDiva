@@ -141,7 +141,7 @@ functions/_shared/                   模型映射、解析器、视觉与 API �
 
 ## 本地开发
 
-建议使用 Node.js 22 或 24+（Vitest 4 不支持 Node.js 23）和 pnpm 10+。`unpdf` 当前版本要求 Node.js 22。
+建议使用 Node.js 22.13+ 或 24+（Vitest 4 不支持 Node.js 23）和 pnpm 10+。`unpdf` 当前版本要求 Node.js 22。
 
 ```bash
 pnpm install --frozen-lockfile
@@ -234,7 +234,8 @@ debugdiva:summaries:v1
 - 服务端校验 Content-Type、请求大小、消息数量、角色、文本、文件 magic bytes、图片尺寸和模型模式。
 - SSE 只有收到 `[DONE]` 才完成；意外 EOF 会变成 `STREAM_PARSE_FAILED`。
 - 存储和导出均使用字段白名单，防止运行时对象或扩展字段泄漏。
-- 匿名 clientId 不包含邮箱、手机号等身份信息。当前没有宣称或实现严格的分布式限流。
+- 所有接口先经过同源校验和三级限流（单 IP 每分钟 / 单 IP 每天 / 全站每天，各接口分别计数），再读取请求体或调用模型；计数存于 D1，未绑定 D1 时退回单实例计数，见[部署说明](docs/deployment.md)。
+- 匿名 clientId 不包含邮箱、手机号等身份信息；限流只保存 IP 的带密钥哈希，每天更换。
 
 ## 部署
 

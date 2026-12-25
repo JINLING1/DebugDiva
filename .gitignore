@@ -16,3 +16,6 @@ Thumbs.db
 # RAG eval download cache
 eval/rag/main/.cache/
 eval/rag/.cache/
+
+# Wrangler local state
+.wrangler/
