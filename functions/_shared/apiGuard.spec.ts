@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	createD1Store,
 	createMemoryStore,
+	MAX_MEMORY_ENTRIES,
 	guardApiRequest,
 	normalizeClientIp,
 	resolveRoutePolicy,
@@ -37,8 +38,6 @@ const createSqliteD1 = () => {
 	});
 	const db = {
 		prepare: (sql: string) => statement(sql),
-		batch: (statements: Array<ReturnType<typeof statement>>) =>
-			Promise.all(statements.map(item => item.all())),
 	} as unknown as D1Like;
 	const rows = () =>
 		sqlite.prepare('SELECT key, count FROM rate_limits').all() as Array<{ key: string; count: number }>;
@@ -129,13 +128,27 @@ describe('apiGuard', () => {
 	});
 
 	it('never exceeds the limit under concurrent requests', async () => {
-		const { db } = createSqliteD1();
+		const { db, rows } = createSqliteD1();
 		const responses = await Promise.all(
 			Array.from({ length: 30 }, () => run(post(), { RATE_LIMIT_DB: db })),
 		);
 		expect(responses.filter(response => response.status === 200)).toHaveLength(
 			ROUTE_POLICIES['/api/chat'].perIpMinute,
 		);
+		// 被拒绝的请求不能消耗当天和全站额度
+		expect(rows().map(row => row.count)).toEqual(
+			Array(3).fill(ROUTE_POLICIES['/api/chat'].perIpMinute),
+		);
+	});
+
+	it('keeps the global counter when the memory store is full', async () => {
+		const store = createMemoryStore();
+		const expiresAt = Date.now() + 60_000;
+		const globalRule = { key: 'x:g:1', limit: MAX_MEMORY_ENTRIES + 10, expiresAt, scope: 'global' as const };
+		const consume = (i: number) =>
+			store.consume([{ key: `x:m:1:${i}`, limit: 1, expiresAt, scope: 'minute' }, globalRule]);
+		for (let i = 0; i < globalRule.limit; i += 1) expect(await consume(i)).toBeUndefined();
+		expect(await consume(-1)).toBe(globalRule);
 	});
 
 	it('does not store the raw IP', async () => {

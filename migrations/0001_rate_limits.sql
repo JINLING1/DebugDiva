@@ -4,3 +4,6 @@ CREATE TABLE IF NOT EXISTS rate_limits (
 	count INTEGER NOT NULL,
 	expires_at INTEGER NOT NULL
 ) WITHOUT ROWID;
+
+-- 清理过期计数时使用，避免扫描整张表
+CREATE INDEX IF NOT EXISTS rate_limits_expires_at ON rate_limits (expires_at);

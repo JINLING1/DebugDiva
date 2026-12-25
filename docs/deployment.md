@@ -6,7 +6,7 @@
 
 - 构建命令：`pnpm build`
 - 输出目录：`dist`
-- Node.js：22 或更高版本
+- Node.js：22.13+ 或 24+
 
 `wrangler.toml` 声明 Pages 构建产物目录和百炼 OpenAI 兼容接口地址。
 
@@ -35,7 +35,7 @@
 `functions/api/_middleware.ts` 在所有接口之前执行，不需要额外配置即可生效：
 
 - **同源校验**：`Origin` 缺失或与站点域名不同的 POST 返回 403。它能挡住其他网站盗用接口和随手的脚本调用，但请求头可以伪造，真正的费用保护依赖下面的限流。
-- **限流**：按“单 IP 每分钟 / 单 IP 每天 / 全站每天”三级计数，上限见 `functions/_shared/apiGuard.ts` 的 `ROUTE_POLICIES`。每天按 UTC 0 点（北京时间 8 点）重置。
+- **限流**：按“单 IP 每分钟 / 单 IP 每天 / 全站每天”三级计数，各接口分别计算，上限见 `functions/_shared/apiGuard.ts` 的 `ROUTE_POLICIES`。每天按 UTC 0 点（北京时间 8 点）重置。
 - 数据库只保存 IP 的带密钥哈希（每天更换），不保存原始 IP。
 
 ### 启用 D1 全局计数（生产环境必须做）
@@ -49,7 +49,7 @@ Pages Functions 不支持 Workers 的 Rate Limiting binding，因此用 D1 计�
 
 绑定 D1 后如果数据库不可用（包括漏掉第 3 步），聊天、摘要和图片分析会返回 503，避免在无法计数时产生费用；其余免费接口退回实例内计数。
 
-可选 Secret：`RATE_LIMIT_SALT`，IP 哈希使用的密钥；未设置时使用 `DEEPSEEK_API_KEY`。
+可选 Secret：`RATE_LIMIT_SALT`，IP 哈希使用的密钥；未设置时使用 `DEEPSEEK_API_KEY`；两者都没有时每个实例使用随机值，单 IP 限制无法跨实例累计。
 
 限流之外，仍建议在 DeepSeek 和百炼控制台设置消费上限或余额提醒。
 

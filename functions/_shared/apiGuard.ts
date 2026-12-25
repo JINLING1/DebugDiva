@@ -10,7 +10,7 @@ export interface RoutePolicy {
 	name: string;
 	perIpMinute: number;
 	perIpDay: number;
-	/** 全站每日上限：即使攻击者不断更换 IP，也能限制模型费用。 */
+	/** 该接口全站每日上限（各接口独立计数）：即使攻击者不断更换 IP，也能限制模型费用。 */
 	globalDay: number;
 	/** 调用付费模型的接口：计数不可用时拒绝请求，而不是放行。 */
 	paid: boolean;
@@ -31,7 +31,10 @@ export const ROUTE_POLICIES: Record<string, RoutePolicy> = {
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const CLEANUP_PROBABILITY = 0.01;
-const MAX_MEMORY_ENTRIES = 10_000;
+export const MAX_MEMORY_ENTRIES = 10_000;
+const GLOBAL_KEY_MARK = ':g:';
+/** 没有配置任何密钥时使用的随机盐；每个实例不同，因此不会用公开的固定值计算 IP 哈希。 */
+let instanceSalt: string | undefined;
 
 export interface LimitRule {
 	key: string;
@@ -55,7 +58,6 @@ interface D1Statement {
 }
 export interface D1Like {
 	prepare(sql: string): D1Statement;
-	batch<T>(statements: D1Statement[]): Promise<Array<{ results: T[] }>>;
 }
 
 export interface ApiGuardEnv {
@@ -66,7 +68,23 @@ export interface ApiGuardEnv {
 
 export const createD1Store = (db: D1Like): RateLimitStore => ({
 	async consume(rules) {
-		// 先读后写：被拒绝的请求不产生写入，攻击流量不会耗尽 D1 的每日写入额度。
+		// 检查与计数在同一条语句内完成：任一规则达到上限时一行都不写，
+		// 并发请求既不会突破上限，被拒绝的请求也不会消耗其他窗口的额度或 D1 写入额度。
+		const { results: admitted } = await db
+			.prepare(
+				`WITH rules (key, expires_at, max_count) AS (VALUES ${rules.map(() => '(?, ?, ?)').join(', ')})
+				INSERT INTO rate_limits (key, count, expires_at)
+				SELECT key, 1, expires_at FROM rules
+				WHERE NOT EXISTS (
+					SELECT 1 FROM rules AS r JOIN rate_limits AS c ON c.key = r.key WHERE c.count >= r.max_count
+				)
+				ON CONFLICT (key) DO UPDATE SET count = count + 1
+				RETURNING key`,
+			)
+			.bind(...rules.flatMap(rule => [rule.key, rule.expiresAt, rule.limit]))
+			.all<{ key: string }>();
+		if (admitted.length) return undefined;
+
 		const { results } = await db
 			.prepare(
 				`SELECT key, count FROM rate_limits WHERE key IN (${rules.map(() => '?').join(', ')})`,
@@ -74,22 +92,8 @@ export const createD1Store = (db: D1Like): RateLimitStore => ({
 			.bind(...rules.map(rule => rule.key))
 			.all<{ key: string; count: number }>();
 		const counts = new Map(results.map(row => [row.key, row.count]));
-		const exceeded = rules.find(rule => (counts.get(rule.key) ?? 0) >= rule.limit);
-		if (exceeded) return exceeded;
-
-		// WHERE 条件保证并发请求也不会突破上限：已达上限时不更新，也不返回行。
-		const updates = await db.batch<{ count: number }>(
-			rules.map(rule =>
-				db
-					.prepare(
-						`INSERT INTO rate_limits (key, count, expires_at) VALUES (?1, 1, ?2)
-						ON CONFLICT (key) DO UPDATE SET count = count + 1 WHERE count < ?3
-						RETURNING count`,
-					)
-					.bind(rule.key, rule.expiresAt, rule.limit),
-			),
-		);
-		return rules.find((_, index) => updates[index].results.length === 0);
+		// 找不到时说明计数刚好被清理，仍按已拒绝处理
+		return rules.find(rule => (counts.get(rule.key) ?? 0) >= rule.limit) ?? rules[0];
 	},
 	async cleanup(now) {
 		await db.prepare('DELETE FROM rate_limits WHERE expires_at <= ?').bind(now).run();
@@ -107,7 +111,16 @@ export const createMemoryStore = (): RateLimitStore => {
 			const exceeded = rules.find(rule => (entries.get(rule.key)?.count ?? 0) >= rule.limit);
 			if (exceeded) return exceeded;
 			if (entries.size >= MAX_MEMORY_ENTRIES) cleanup(Date.now());
-			if (entries.size >= MAX_MEMORY_ENTRIES) entries.clear();
+			if (entries.size >= MAX_MEMORY_ENTRIES) {
+				// 仍然放不下时只淘汰最早的单 IP 计数，保留全站计数，避免不断更换 IP 来清零总上限
+				let excess = entries.size - MAX_MEMORY_ENTRIES + rules.length;
+				for (const key of entries.keys()) {
+					if (excess <= 0) break;
+					if (key.includes(GLOBAL_KEY_MARK)) continue;
+					entries.delete(key);
+					excess -= 1;
+				}
+			}
 			for (const { key, expiresAt } of rules) {
 				entries.set(key, { count: (entries.get(key)?.count ?? 0) + 1, expiresAt });
 			}
@@ -170,14 +183,14 @@ const buildRules = (policy: RoutePolicy, client: string, now: number): LimitRule
 	return [
 		{ key: `${policy.name}:m:${minute}:${client}`, limit: policy.perIpMinute, expiresAt: minuteEnd, scope: 'minute' },
 		{ key: `${policy.name}:d:${day}:${client}`, limit: policy.perIpDay, expiresAt: dayEnd, scope: 'day' },
-		{ key: `${policy.name}:g:${day}`, limit: policy.globalDay, expiresAt: dayEnd, scope: 'global' },
+		{ key: `${policy.name}${GLOBAL_KEY_MARK}${day}`, limit: policy.globalDay, expiresAt: dayEnd, scope: 'global' },
 	];
 };
 
 const LIMIT_ERRORS = {
 	minute: { code: 'RATE_LIMITED', message: '请求过于频繁，请稍后重试', retryable: true },
 	day: { code: 'DAILY_LIMIT_REACHED', message: '你今天的使用次数已达上限，请明天再试', retryable: false },
-	global: { code: 'DAILY_LIMIT_REACHED', message: '本站今天的免费额度已用完，请明天再试', retryable: false },
+	global: { code: 'DAILY_LIMIT_REACHED', message: '本站该功能今天的免费额度已用完，请明天再试', retryable: false },
 } as const;
 
 const memoryStore = createMemoryStore();
@@ -209,7 +222,8 @@ export const guardApiRequest = async (
 	const client = await hashClientIp(
 		normalizeClientIp(request.headers.get('cf-connecting-ip') ?? 'unknown'),
 		Math.floor(now / DAY_MS),
-		env.RATE_LIMIT_SALT || env.DEEPSEEK_API_KEY || '',
+		// Workers 不允许在全局作用域生成随机数，所以在首次请求时生成
+		env.RATE_LIMIT_SALT || env.DEEPSEEK_API_KEY || (instanceSalt ??= crypto.randomUUID()),
 	);
 	const rules = buildRules(policy, client, now);
 	const store = env.RATE_LIMIT_DB ? createD1Store(env.RATE_LIMIT_DB) : fallbackStore;
