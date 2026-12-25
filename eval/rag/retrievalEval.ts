@@ -27,6 +27,7 @@ import {
 } from '../../src/services/rag/retrieve';
 import {
 	selectPassages,
+	type SelectedPassage,
 	type SelectionCandidate,
 } from '../../src/services/rag/selection';
 import {
@@ -101,6 +102,8 @@ export interface RetrievalEvalResult {
 	modes: ModeResult[];
 	thresholdSweep?: ThresholdRow[];
 	scoreSamples?: ScoreSample[];
+	/** 每题实际注入给模型的片段（重排序配置），与题目顺序一致，供生成评测使用。 */
+	injected?: { noAnswer: boolean; passages: SelectedPassage[] }[];
 	skipped: string[];
 }
 
@@ -138,6 +141,9 @@ interface EvalChunk extends IndexedChunk {
 	ordinal: number;
 	charStart: number;
 	charEnd: number;
+	page?: number;
+	pageEnd?: number;
+	headingPath?: string[];
 }
 
 interface Row {
@@ -178,6 +184,9 @@ export const evaluateRetrieval = async (
 				charStart: chunk.charStart,
 				charEnd: chunk.charEnd,
 				text: chunk.text,
+				page: chunk.page,
+				pageEnd: chunk.pageEnd,
+				headingPath: chunk.headingPath,
 				searchText: prefix ? buildEmbedText(name, chunk) : chunk.text,
 			});
 		}
@@ -245,6 +254,9 @@ ${extra}`;
 			charStart: chunk.charStart,
 			charEnd: chunk.charEnd,
 			text: chunk.text,
+			page: chunk.page,
+			pageEnd: chunk.pageEnd,
+			headingPath: chunk.headingPath,
 			score,
 		};
 	};
@@ -281,6 +293,7 @@ ${extra}`;
 			}),
 		);
 		return {
+			passages: selection.passages,
 			noAnswer: selection.noAnswer,
 			full:
 				spans.length && spans.every(span => covered.some(passage => spanHit(passage, span)))
@@ -389,5 +402,17 @@ ${extra}`;
 		});
 	}
 
-	return { chunkCount: chunks.length, modes: results, thresholdSweep, scoreSamples, skipped };
+	const injected = reranked.length
+		? reranked.map((candidates, index) => {
+				const { noAnswer, passages } = injection(
+					candidates,
+					resolved[index].spans,
+					DEFAULT_PASSAGE_LIMIT,
+					threshold,
+				);
+				return { noAnswer, passages };
+			})
+		: undefined;
+
+	return { chunkCount: chunks.length, modes: results, thresholdSweep, scoreSamples, injected, skipped };
 };
