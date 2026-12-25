@@ -15,14 +15,19 @@ export default [
 	{
 		languageOptions: { globals: { ...globals.browser, ...globals.node } },
 		rules: {
-			// 类型与未定义变量由 vue-tsc 检查
-			'no-undef': 'off',
 			'no-empty': ['error', { allowEmptyCatch: true }],
+			// 由下面的 TypeScript 版本统一检查，避免重复报告
+			'no-unused-vars': 'off',
 			'@typescript-eslint/no-unused-vars': [
 				'error',
 				{ argsIgnorePattern: '^_', varsIgnorePattern: '^_', caughtErrors: 'none', ignoreRestSiblings: true },
 			],
 		},
+	},
+	{
+		// 这些文件的未定义变量由 vue-tsc 检查；JS 文件仍由 ESLint 检查
+		files: ['**/*.{ts,mts,vue}'],
+		rules: { 'no-undef': 'off' },
 	},
 	{
 		files: ['**/*.vue'],

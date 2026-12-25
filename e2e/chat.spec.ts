@@ -43,6 +43,8 @@ test('流式回答渲染 Markdown，刷新后会话仍在', async ({ page }) => 
 	await expect(page.locator('strong', { hasText: '可选链' })).toBeVisible();
 	await expect(page.locator('pre .hljs-keyword', { hasText: 'const' })).toBeVisible();
 
+	// 回答结束后按钮从“停止”变回“发送”，此时会话已完成，再刷新才能稳定验证保存
+	await expect(page.getByRole('button', { name: '发送消息' })).toBeVisible();
 	await page.reload();
 	await page.locator('.session-item').first().click();
 	await expect(page.locator('strong', { hasText: '可选链' })).toBeVisible();

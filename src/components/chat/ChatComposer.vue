@@ -1,92 +1,89 @@
-<!-- eslint-disable vue/require-toggle-inside-transition -->
 <template>
 	<div class="composer-layer" :class="dialogState">
-		<transition name="chat-transition">
-			<div class="chat-composer" :class="dialogState">
-				<div class="input-wrapper">
-					<div class="custom-input-container">
-						<AttachmentList
-							:attachments="attachments"
-							:disabled="streaming"
-							@retry="emit('retryAttachment', $event)"
-							@cancel="emit('cancelAttachment', $event)"
-							@remove="emit('removeAttachment', $event)"
-						/>
-						<el-input
-							v-model="input"
-							class="inner-input"
-							:autosize="{ minRows: 1, maxRows: 8 }"
-							type="textarea"
-							resize="none"
-							placeholder="给 DebugDiva 发送消息"
-							maxlength="1000"
-							aria-label="聊天输入框"
-							@keydown.enter="handleKeySubmit"
-							@click="expandComposer"
-						/>
+		<div class="chat-composer" :class="dialogState">
+			<div class="input-wrapper">
+				<div class="custom-input-container">
+					<AttachmentList
+						:attachments="attachments"
+						:disabled="streaming"
+						@retry="emit('retryAttachment', $event)"
+						@cancel="emit('cancelAttachment', $event)"
+						@remove="emit('removeAttachment', $event)"
+					/>
+					<el-input
+						v-model="input"
+						class="inner-input"
+						:autosize="{ minRows: 1, maxRows: 8 }"
+						type="textarea"
+						resize="none"
+						placeholder="给 DebugDiva 发送消息"
+						maxlength="1000"
+						aria-label="聊天输入框"
+						@keydown.enter="handleKeySubmit"
+						@click="expandComposer"
+					/>
 
-						<div class="input-action-bar">
-							<div class="action-left">
-								<ModelSelector
-									:model-mode="modelMode"
-									:disabled="streaming"
-									@change="emit('modelChange', $event)"
-								/>
-								<input
-									ref="fileInputRef"
-									class="file-input"
-									type="file"
-									multiple
-									:accept="attachmentAccept"
-									:disabled="attachmentSelectionDisabled"
-									@change="handleFileSelection"
-								/>
-								<el-tooltip :content="attachmentTooltip" placement="top">
-									<el-button
-										text
-										circle
-										class="action-btn"
-										:disabled="attachmentSelectionDisabled"
-										aria-label="选择附件"
-										@click="openFilePicker"
-									>
-										<el-icon :size="20"><Paperclip /></el-icon>
-									</el-button>
-								</el-tooltip>
-							</div>
-
-							<div class="action-right">
-								<span class="word-count">{{ input.length }} / 1000</span>
+					<div class="input-action-bar">
+						<div class="action-left">
+							<ModelSelector
+								:model-mode="modelMode"
+								:disabled="streaming"
+								@change="emit('modelChange', $event)"
+							/>
+							<input
+								ref="fileInputRef"
+								class="file-input"
+								type="file"
+								multiple
+								:accept="attachmentAccept"
+								:disabled="attachmentSelectionDisabled"
+								@change="handleFileSelection"
+							/>
+							<el-tooltip :content="attachmentTooltip" placement="top">
 								<el-button
-									class="send-btn custom-transparent-btn"
-									:class="{ 'light-button': streaming }"
-									:disabled="!streaming && !canSend"
-									:aria-label="streaming ? '停止生成' : '发送消息'"
-									@click="handlePrimaryAction"
+									text
+									circle
+									class="action-btn"
+									:disabled="attachmentSelectionDisabled"
+									aria-label="选择附件"
+									@click="openFilePicker"
 								>
-									<el-icon :size="24">
-										<VideoPause v-if="streaming" />
-										<Promotion v-else />
-									</el-icon>
+									<el-icon :size="20"><Paperclip /></el-icon>
 								</el-button>
-							</div>
+							</el-tooltip>
+						</div>
+
+						<div class="action-right">
+							<span class="word-count">{{ input.length }} / 1000</span>
+							<el-button
+								class="send-btn custom-transparent-btn"
+								:class="{ 'light-button': streaming }"
+								:disabled="!streaming && !canSend"
+								:aria-label="streaming ? '停止生成' : '发送消息'"
+								@click="handlePrimaryAction"
+							>
+								<el-icon :size="24">
+									<VideoPause v-if="streaming" />
+									<Promotion v-else />
+								</el-icon>
+							</el-button>
 						</div>
 					</div>
 				</div>
-
-				<div v-if="showSuggestions" class="suggestions" aria-label="建议问题">
-					<button
-						v-for="question in suggestedQuestions"
-						:key="question"
-						type="button"
-						class="suggestion-item"
-						@click="submit(question)"
-					>
-						{{ question }}
-					</button>
-				</div>
 			</div>
-		</transition>
+
+			<div v-if="showSuggestions" class="suggestions" aria-label="建议问题">
+				<button
+					v-for="question in suggestedQuestions"
+					:key="question"
+					type="button"
+					class="suggestion-item"
+					@click="submit(question)"
+				>
+					{{ question }}
+				</button>
+			</div>
+		</div>
 	</div>
 </template>
 
@@ -425,17 +422,6 @@ const handleFileSelection = (event: Event) => {
 .suggestion-item:hover {
 	background: var(--el-fill-color);
 	transform: translateY(-2px);
-}
-
-.chat-transition-enter-active,
-.chat-transition-leave-active {
-	transition: all 0.3s ease;
-}
-
-.chat-transition-enter-from,
-.chat-transition-leave-to {
-	opacity: 0;
-	transform: translateY(20px);
 }
 
 @media (max-width: 768px) {
