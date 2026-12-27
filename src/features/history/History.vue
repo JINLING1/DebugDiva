@@ -154,12 +154,13 @@ const handleClearAllLocalData = async () => {
 }
 
 .new-chat-wrapper {
-  padding: 12px 10px 10px;
+  padding: var(--dd-space-3) var(--dd-space-3) var(--dd-space-4);
 }
 
 .new-chat-btn {
   width: 100%;
   height: 44px;
+  padding: var(--dd-space-2) var(--dd-space-3);
   justify-content: flex-start;
   color: var(--dd-text);
   font-weight: 500;
@@ -175,23 +176,30 @@ const handleClearAllLocalData = async () => {
   border-color: var(--dd-border-strong);
 }
 
-.new-chat-label {
-  margin-left: 7px;
+.new-chat-btn .el-icon {
+  font-size: 18px;
+}
+
+/* 提高优先级以覆盖 Element Plus 按钮默认的图标间距 */
+.new-chat-btn .new-chat-label {
+  margin-left: var(--dd-space-2);
 }
 
 .session-list {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 2px 8px 12px;
+  padding: 0 var(--dd-space-3) var(--dd-space-3);
 }
 
 .session-item {
   display: flex;
   align-items: center;
   min-height: 44px;
-  padding: 9px 10px;
-  margin-bottom: 3px;
+  padding: var(--dd-space-2) var(--dd-space-3);
+  margin-bottom: var(--dd-space-1);
+  /* 与“开启新对话”按钮的边框等宽，让两处图标对齐 */
+  border: 1px solid transparent;
   border-radius: var(--dd-radius-sm);
   cursor: pointer;
   color: var(--dd-text-secondary);
@@ -211,7 +219,7 @@ const handleClearAllLocalData = async () => {
 
 .session-icon {
   font-size: 18px;
-  margin-right: 10px;
+  margin-right: var(--dd-space-2);
   opacity: 0.7;
 }
 
@@ -228,28 +236,28 @@ const handleClearAllLocalData = async () => {
   font-size: 14px;
 }
 
+/* 三个操作统一为 24px 点击区、16px 图标，图标间实际相距 8px；右侧负边距抵消最后一个图标的留白 */
 .session-actions {
   display: none;
-  margin-left: 10px;
+  margin-left: var(--dd-space-1);
+  margin-right: calc(-1 * var(--dd-space-1));
 }
 
-.session-item:hover .session-actions {
-  display: flex;
-  gap: 8px;
-}
-
+.session-item:hover .session-actions,
 .session-item:focus-within .session-actions {
   display: flex;
-  gap: 8px;
+}
+
+.session-actions > * {
+  width: 24px;
+  height: 24px;
+  padding: var(--dd-space-1);
 }
 
 .action-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 5px;
   border-radius: 6px;
   border: 0;
   background: transparent;
@@ -296,13 +304,13 @@ const handleClearAllLocalData = async () => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 10px 12px 14px;
+  padding: var(--dd-space-2) var(--dd-space-3) var(--dd-space-3);
   border-top: 1px solid var(--dd-border);
 }
 
 .clear-local-data-btn {
   width: 100%;
+  padding: var(--dd-space-2) var(--dd-space-3);
 }
 
 .local-data-hint {
@@ -313,15 +321,16 @@ const handleClearAllLocalData = async () => {
 }
 
 @media (hover: none) {
+  /* 40px 点击区向条目内边距借用空间，避免撑高条目；右侧抵消图标自带的 12px 留白 */
   .session-actions {
     display: flex;
-    gap: 8px;
+    margin-block: calc(-1 * var(--dd-space-2));
+    margin-right: calc(-1 * var(--dd-space-3));
   }
 
-  .action-button,
-  .action-icon {
-    min-width: 40px;
-    min-height: 40px;
+  .session-actions > * {
+    width: 40px;
+    height: 40px;
   }
 }
 </style>

@@ -279,159 +279,8 @@ const handleFileSelection = (event: Event) => {
 .composer-layer {
 	position: absolute;
 	inset: 0;
+	z-index: 10;
 	pointer-events: none;
-	z-index: 10;
-}
-
-.chat-composer {
-	position: absolute;
-	left: 50%;
-	width: 80%;
-	max-width: 800px;
-	transform: translateX(-50%);
-	transition: all 0.3s ease;
-	pointer-events: auto;
-}
-
-.chat-composer.collapsed {
-	top: 50%;
-	transform: translate(-50%, -50%);
-}
-
-.chat-composer.expanded {
-	top: 40%;
-}
-
-.chat-composer.dialog {
-	bottom: max(10px, env(safe-area-inset-bottom));
-}
-
-.input-wrapper {
-	display: flex;
-	justify-content: center;
-	width: 100%;
-	margin-bottom: 10px;
-}
-
-.custom-input-container {
-	display: flex;
-	flex-direction: column;
-	width: 100%;
-	padding: 10px 12px 8px;
-	background-color: var(--el-bg-color-overlay);
-	border: 1px solid var(--el-border-color);
-	border-radius: 16px;
-	box-shadow: 0 -4px 15px rgb(0 0 0 / 6%);
-	transition: all 0.3s ease;
-}
-
-.custom-input-container:focus-within {
-	border-color: var(--el-color-primary);
-	box-shadow: 0 -4px 18px color-mix(in srgb, var(--dd-accent) 12%, transparent);
-}
-
-:deep(.inner-input .el-textarea__inner) {
-	padding: 0 4px;
-	font-size: 16px;
-	resize: none !important;
-	background-color: transparent !important;
-	border: none !important;
-	box-shadow: none !important;
-}
-
-:deep(.inner-input .el-textarea__inner:focus) {
-	outline: none;
-	box-shadow: none !important;
-}
-
-.input-action-bar,
-.action-left,
-.action-right {
-	display: flex;
-	align-items: center;
-}
-
-.input-action-bar {
-	justify-content: space-between;
-	margin-top: 5px;
-}
-
-.action-right {
-	gap: 12px;
-}
-
-.action-left {
-	gap: 6px;
-}
-
-.file-input {
-	display: none;
-}
-
-.action-btn {
-	color: var(--el-text-color-regular);
-}
-
-.word-count {
-	font-size: 12px;
-	color: var(--el-text-color-placeholder);
-	user-select: none;
-}
-
-.send-btn {
-	transition: all 0.3s;
-}
-
-.custom-transparent-btn {
-	padding: 0;
-	margin-left: 10px;
-	background-color: transparent !important;
-	border: none !important;
-}
-
-.custom-transparent-btn:not(.is-disabled) {
-	color: var(--el-color-primary) !important;
-}
-
-.custom-transparent-btn.is-disabled {
-	color: var(--el-text-color-placeholder) !important;
-}
-
-.light-button {
-	opacity: 0.7;
-}
-
-.suggestions {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-	gap: 10px;
-	margin-top: 20px;
-}
-
-.suggestion-item {
-	padding: 12px;
-	font: inherit;
-	color: inherit;
-	cursor: pointer;
-	background: var(--el-fill-color-light);
-	border: 0;
-	border-radius: 8px;
-	transition: all 0.2s;
-}
-
-.suggestion-item:hover {
-	background: var(--el-fill-color);
-	transform: translateY(-2px);
-}
-
-@media (max-width: 768px) {
-	.chat-composer {
-		width: 95%;
-	}
-}
-
-.composer-layer {
-	z-index: 10;
 }
 
 .composer-layer.dialog {
@@ -440,49 +289,60 @@ const handleFileSelection = (event: Event) => {
 	display: flex;
 	max-height: 460px;
 	justify-content: center;
-	padding: 8px 16px max(16px, env(safe-area-inset-bottom));
+	padding: var(--dd-space-2) var(--dd-page-gutter)
+		max(var(--dd-page-gutter), env(safe-area-inset-bottom));
 	pointer-events: auto;
 	background: var(--dd-bg);
 }
 
 .chat-composer {
-	width: calc(100% - 32px);
+	position: absolute;
+	left: 50%;
+	width: calc(100% - 2 * var(--dd-page-gutter));
 	max-width: var(--dd-content-width);
+	transform: translateX(-50%);
+	transition: all 0.3s ease;
+	pointer-events: auto;
+}
+
+.chat-composer.collapsed {
+	top: var(--dd-composer-top);
+}
+
+.chat-composer.expanded {
+	top: var(--dd-composer-top-expanded);
 }
 
 .composer-layer.dialog .chat-composer {
 	position: relative;
-	bottom: auto;
 	left: auto;
 	display: flex;
 	width: 100%;
-	max-height: 436px;
+	/* 外层最大高度减去上下内边距 */
+	max-height: calc(460px - var(--dd-space-2) - var(--dd-page-gutter));
 	flex-direction: column;
 	transform: none;
 }
 
-.chat-composer.collapsed {
-	top: 58%;
-}
-
-.chat-composer.expanded {
-	top: 52%;
-	transform: translate(-50%, -50%);
-}
-
 .input-wrapper {
+	display: flex;
+	justify-content: center;
+	width: 100%;
 	min-height: 0;
-	margin-bottom: 0;
 }
 
 .custom-input-container {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
 	min-height: 0;
-	padding: 10px 12px 9px;
+	padding: var(--dd-space-3);
 	overflow: hidden;
 	background: var(--dd-surface);
-	border-color: var(--dd-border-strong);
+	border: 1px solid var(--dd-border-strong);
 	border-radius: 24px;
 	box-shadow: 0 2px 10px rgb(0 0 0 / 8%);
+	transition: all 0.3s ease;
 }
 
 .custom-input-container:focus-within {
@@ -501,21 +361,50 @@ const handleFileSelection = (event: Event) => {
 
 :deep(.inner-input .el-textarea__inner) {
 	max-height: 12rem;
-	padding: 4px 6px;
+	padding: var(--dd-space-1) var(--dd-space-2);
 	overflow-y: auto;
 	color: var(--dd-text);
 	font-size: 16px;
 	line-height: 1.5;
+	resize: none !important;
+	background-color: transparent !important;
+	border: none !important;
+	box-shadow: none !important;
 	scrollbar-width: thin;
+}
+
+:deep(.inner-input .el-textarea__inner:focus) {
+	outline: none;
+	box-shadow: none !important;
 }
 
 :deep(.inner-input .el-textarea__inner::placeholder) {
 	color: var(--dd-text-tertiary);
 }
 
+.input-action-bar,
+.action-left,
+.action-right {
+	display: flex;
+	align-items: center;
+}
+
 .input-action-bar {
 	min-height: 40px;
-	margin-top: 4px;
+	margin-top: var(--dd-space-1);
+	justify-content: space-between;
+}
+
+.action-left {
+	gap: var(--dd-space-1);
+}
+
+.action-right {
+	gap: var(--dd-space-3);
+}
+
+.file-input {
+	display: none;
 }
 
 .action-btn {
@@ -530,17 +419,20 @@ const handleFileSelection = (event: Event) => {
 }
 
 .word-count {
+	font-size: 12px;
 	color: var(--dd-text-tertiary);
+	user-select: none;
 }
 
 .send-btn.custom-transparent-btn {
 	width: 36px;
 	height: 36px;
 	padding: 0;
-	margin-left: 0;
+	border: none !important;
 	border-radius: 50%;
 	background: var(--dd-accent) !important;
 	color: #ffffff !important;
+	transition: all 0.3s;
 }
 
 .send-btn.custom-transparent-btn:hover:not(.is-disabled) {
@@ -556,60 +448,47 @@ const handleFileSelection = (event: Event) => {
 .send-btn.custom-transparent-btn.light-button {
 	background: var(--dd-text) !important;
 	color: var(--dd-bg) !important;
-	opacity: 1;
 }
 
 .suggestions {
+	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 8px;
-	margin-top: 12px;
+	gap: var(--dd-space-2);
+	margin-top: var(--dd-space-4);
 }
 
 .suggestion-item {
 	min-height: 48px;
-	padding: 10px 12px;
+	padding: var(--dd-space-3);
+	font: inherit;
 	color: var(--dd-text-secondary);
 	text-align: left;
+	cursor: pointer;
 	background: var(--dd-surface);
 	border: 1px solid var(--dd-border);
 	border-radius: var(--dd-radius-md);
+	transition: all 0.2s;
 }
 
 .suggestion-item:hover {
 	color: var(--dd-text);
 	background: var(--dd-surface-hover);
 	border-color: var(--dd-border-strong);
-	transform: none;
-}
-
-@media (max-width: 1023px) {
-	.composer-layer.dialog {
-		padding-right: 20px;
-		padding-left: 20px;
-	}
 }
 
 @media (max-width: 768px) {
 	.composer-layer.dialog {
 		max-height: 45dvh;
-		padding: 6px 10px max(10px, env(safe-area-inset-bottom));
 	}
 
 	.composer-layer.dialog .chat-composer {
-		width: 100%;
-		max-height: calc(45dvh - max(16px, env(safe-area-inset-bottom)));
-	}
-
-	.chat-composer {
-		width: calc(100% - 20px);
-	}
-
-	.chat-composer.collapsed {
-		top: 60%;
+		max-height: calc(
+			45dvh - var(--dd-space-2) - max(var(--dd-page-gutter), env(safe-area-inset-bottom))
+		);
 	}
 
 	.custom-input-container {
-		padding: 8px 10px 7px;
+		padding: var(--dd-space-2);
 		border-radius: 20px;
 	}
 
@@ -619,7 +498,6 @@ const handleFileSelection = (event: Event) => {
 
 	:deep(.inner-input .el-textarea__inner) {
 		max-height: 18dvh;
-		font-size: 16px;
 	}
 
 	.suggestions {
@@ -630,10 +508,6 @@ const handleFileSelection = (event: Event) => {
 }
 
 @media (max-width: 480px) {
-	.action-right {
-		gap: 6px;
-	}
-
 	.word-count {
 		display: none;
 	}

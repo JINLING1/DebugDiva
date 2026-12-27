@@ -1,7 +1,7 @@
 <template>
   <div class="header-block">
     <el-button text class="toggle-btn" @click="isSidebarOpen = !isSidebarOpen">
-      <el-icon :size="22">
+      <el-icon :size="24">
         <Expand v-if="!isSidebarOpen" />
         <Fold v-else />
       </el-icon>
@@ -11,7 +11,7 @@
     <div class="spacer"></div>
 
     <el-button text class="theme-toggle-btn" @click="toggleDark">
-      <el-icon :size="20">
+      <el-icon :size="24">
         <Sunny v-if="!isDark" />
         <Moon v-else />
       </el-icon>
@@ -73,7 +73,7 @@ onMounted(() => {
   align-items: center;
   height: 100%;
   width: 100%;
-  gap: 8px;
+  gap: var(--dd-space-1);
 }
 
 .spacer {
@@ -94,6 +94,7 @@ onMounted(() => {
 .theme-toggle-btn {
   width: 40px;
   height: 40px;
+  padding: var(--dd-space-2);
   border-radius: 10px;
 }
 
@@ -112,10 +113,6 @@ onMounted(() => {
 }
 
 @media (max-width: 480px) {
-  .header-block {
-    gap: 4px;
-  }
-
   .title {
     font-size: 16px;
   }

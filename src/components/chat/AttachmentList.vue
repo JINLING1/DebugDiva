@@ -34,9 +34,10 @@ const emit = defineEmits<{
 <style scoped>
 .attachment-list {
 	display: grid;
-	gap: 6px;
+	gap: var(--dd-space-2);
 	max-height: 210px;
-	padding: 2px 2px 8px;
+	/* 加上输入框自身 4px 上内边距，与输入文字相距 12px */
+	margin-bottom: var(--dd-space-2);
 	overflow-y: auto;
 	scrollbar-width: thin;
 	scrollbar-color: var(--dd-border-strong) transparent;

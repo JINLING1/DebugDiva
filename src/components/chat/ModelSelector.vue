@@ -50,13 +50,13 @@ const handleChange = (event: Event) => {
 .mode-select {
 	max-width: 112px;
 	min-height: 36px;
-	padding: 6px 24px 6px 10px;
+	padding: var(--dd-space-2) var(--dd-space-5) var(--dd-space-2) var(--dd-space-1);
 	font: inherit;
 	font-size: 13px;
 	color: var(--dd-text-secondary);
 	cursor: pointer;
 	background: transparent;
-	border: 1px solid transparent;
+	border: 0;
 	border-radius: 8px;
 	outline: none;
 }
@@ -65,7 +65,7 @@ const handleChange = (event: Event) => {
 .mode-select:focus-visible {
 	color: var(--dd-text);
 	background: var(--dd-surface-hover);
-	border-color: var(--dd-border);
+	box-shadow: inset 0 0 0 1px var(--dd-border);
 }
 
 .mode-select:disabled {

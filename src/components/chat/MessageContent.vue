@@ -139,9 +139,9 @@ const formatFileSize = (size: number) => {
 
 .content-card {
 	display: flex;
-	gap: 10px;
+	gap: var(--dd-space-2);
 	align-items: center;
-	padding: 10px 12px;
+	padding: var(--dd-space-3);
 	border: 1px solid var(--dd-border);
 	border-radius: var(--dd-radius-md);
 	background: var(--dd-surface-muted);
@@ -156,7 +156,7 @@ const formatFileSize = (size: number) => {
 	display: flex;
 	min-width: 0;
 	flex-direction: column;
-	gap: 3px;
+	gap: var(--dd-space-1);
 }
 
 .content-title {
@@ -172,7 +172,7 @@ const formatFileSize = (size: number) => {
 }
 
 .image-content {
-	margin: 4px 0;
+	margin: 0;
 }
 
 .image-preview-trigger,
@@ -204,20 +204,20 @@ const formatFileSize = (size: number) => {
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 8px;
+	gap: var(--dd-space-2);
 	border: 1px dashed var(--dd-border-strong);
 	background: var(--dd-surface-muted);
 	color: var(--dd-text-secondary);
 }
 
 .image-content figcaption {
-	margin-top: 5px;
+	margin-top: var(--dd-space-1);
 	color: var(--dd-text-secondary);
 	font-size: 12px;
 }
 
 .citation-content {
-	padding: 10px 12px;
+	padding: var(--dd-space-3);
 	border: 1px solid var(--dd-border);
 	border-left: 3px solid var(--dd-accent);
 	border-radius: 0 var(--dd-radius-md) var(--dd-radius-md) 0;
@@ -228,7 +228,7 @@ const formatFileSize = (size: number) => {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 16px;
+	gap: var(--dd-space-3);
 	color: var(--dd-text-secondary);
 	font-size: 12px;
 }
@@ -244,7 +244,7 @@ const formatFileSize = (size: number) => {
 
 .citation-source {
 	display: inline-flex;
-	gap: 6px;
+	gap: var(--dd-space-1);
 	align-items: baseline;
 	min-width: 0;
 }
@@ -255,7 +255,7 @@ const formatFileSize = (size: number) => {
 }
 
 .citation-path {
-	margin: 4px 0 0;
+	margin: var(--dd-space-1) 0 0;
 	color: var(--dd-text-secondary);
 	font-size: 12px;
 	overflow-wrap: anywhere;
@@ -266,7 +266,7 @@ const formatFileSize = (size: number) => {
 	overflow: auto;
 	white-space: pre-wrap;
 	overflow-wrap: anywhere;
-	margin: 7px 0 0;
+	margin: var(--dd-space-2) 0 0;
 	color: var(--dd-text-secondary);
 	font-size: 13px;
 	line-height: 1.6;

@@ -100,18 +100,50 @@ onMounted(render);
 </script>
 
 <style scoped>
-.assistant-message-container p {
-  display: inline;
-  margin: 0;
-  padding: 0;
-}
-
 .message-container {
   display: flex;
-  margin-bottom: 2px;
   max-width: 100%;
   min-width: 0;
   flex-direction: column;
+  line-height: 24px;
+}
+
+/*
+ * 正文排版：标题与上一节相距 24px、与所属内容相距 8px；普通内容块相距 12px；列表项相距 4px。
+ * 首尾不留外边距，避免与气泡或卡片的内边距叠加。
+ */
+.message-content :deep(:is(p, ul, ol, blockquote, pre, table, hr, .code-block-wrapper)) {
+  margin: 0 0 var(--dd-space-3);
+}
+
+.message-content :deep(:is(h1, h2, h3, h4, h5, h6)) {
+  margin: var(--dd-space-6) 0 var(--dd-space-2);
+  line-height: 1.4;
+}
+
+.message-content :deep(:is(ul, ol)) {
+  padding-left: var(--dd-space-6);
+}
+
+.message-content :deep(li + li),
+.message-content :deep(li > :is(ul, ol)) {
+  margin-top: var(--dd-space-1);
+}
+
+.message-content :deep(blockquote) {
+  padding-left: var(--dd-space-3);
+  border-left: 3px solid var(--dd-border-strong);
+  color: var(--dd-text-secondary);
+}
+
+.message-content > div > :deep(:first-child),
+.message-content :deep(:is(li, blockquote) > :first-child) {
+  margin-top: 0;
+}
+
+.message-content > div > :deep(:last-child),
+.message-content :deep(:is(li, blockquote, .code-block-wrapper) > :last-child) {
+  margin-bottom: 0;
 }
 
 /* 使表格宽度占满 */
@@ -128,7 +160,7 @@ onMounted(render);
 :deep(th),
 :deep(td) {
   border: 1px solid var(--dd-border);
-  padding: 10px;
+  padding: var(--dd-space-2) var(--dd-space-3);
   width: fit-content;
 }
 
@@ -142,7 +174,7 @@ onMounted(render);
   max-width: 100%;
   border-radius: 8px;
   cursor: zoom-in;
-  margin: 10px 0;
+  margin: var(--dd-space-3) 0;
   display: block;
 }
 
@@ -153,26 +185,17 @@ onMounted(render);
   background-color: var(--dd-surface-muted);
   border: none;
   border-radius: var(--dd-radius-lg);
-  padding: 10px 16px;
+  padding: var(--dd-space-3) var(--dd-space-4);
   width: fit-content;
   text-align: left;
   word-break: break-word;
-  line-height: 1.5;
-}
-
-/* 去除 Markdown 渲染默认的段落外边距，防止撑高气泡 */
-.user-message :deep(p) {
-  margin: 0;
-  padding: 0;
 }
 
 .ai-message {
   margin-left: 0;
   margin-right: auto;
   background-color: transparent;
-  padding: 6px 0;
   max-width: 100%;
-  margin: 5px 0;
   width: fit-content;
   text-align: left;
   word-break: break-word;
@@ -180,8 +203,9 @@ onMounted(render);
 
 /* 检索引用上标 */
 :deep(.citation-ref) {
-  margin: 0 1px;
-  padding: 0 2px;
+  padding: 0 var(--dd-space-1);
+  /* 上标不撑高所在行，保持行距一致 */
+  line-height: 0;
   border-radius: 4px;
   color: var(--dd-accent);
   font-size: 0.75em;
@@ -247,11 +271,10 @@ onMounted(render);
   background-color: var(--dd-surface-muted) !important;
   border: 1px solid var(--dd-border);
   border-radius: var(--dd-radius-md);
-  padding: 14px;
+  padding: var(--dd-space-3);
 }
 
 :deep(pre) {
-  margin: 10px 0;
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -276,10 +299,10 @@ onMounted(render);
 /* 复制按钮样式 */
 :deep(.copy-icon) {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: var(--dd-space-2);
+  right: var(--dd-space-2);
   cursor: pointer;
-  padding: 4px;
+  padding: var(--dd-space-1);
   border-radius: 6px;
   background-color: var(--dd-surface);
   transition: all 0.2s;
@@ -304,7 +327,7 @@ onMounted(render);
 
 @media (max-width: 480px) {
   .user-message {
-    padding: 9px 13px;
+    padding: var(--dd-space-2) var(--dd-space-3);
   }
 
   .ai-message {
@@ -317,7 +340,7 @@ onMounted(render);
 
   :deep(th),
   :deep(td) {
-    padding: 8px;
+    padding: var(--dd-space-2);
   }
 }
 </style>
