@@ -150,7 +150,7 @@ const formatFileSize = (size: number) => {
 	display: flex;
 	align-items: flex-start;
 	gap: var(--dd-space-2);
-	padding: var(--dd-space-2);
+	padding: var(--dd-space-3);
 	border: 1px solid var(--dd-border);
 	border-radius: var(--dd-radius-md);
 	background: var(--dd-surface-muted);

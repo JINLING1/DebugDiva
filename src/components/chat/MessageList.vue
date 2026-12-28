@@ -150,6 +150,8 @@ onBeforeUnmount(() => {
 	min-height: 0;
 	box-sizing: border-box;
 	overflow: hidden;
+	/* 供 MessageItem 用 cqw 取得不受滚动条影响的宽度 */
+	container-type: inline-size;
 	background: var(--dd-bg);
 }
 
@@ -216,7 +218,14 @@ onBeforeUnmount(() => {
 
 .scroller::-webkit-scrollbar {
 	display: block;
-	width: var(--dd-scrollbar-size);
+	width: 8px;
+}
+
+/* 触屏不显示滚动条，也不占宽度 */
+@media (hover: none) {
+	.scroller::-webkit-scrollbar {
+		width: 0;
+	}
 }
 
 .scroller::-webkit-scrollbar-button {
