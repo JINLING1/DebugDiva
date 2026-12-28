@@ -155,16 +155,17 @@ onBeforeUnmount(() => {
 
 .welcome-wrapper {
 	display: flex;
-	align-items: center;
+	flex-shrink: 0;
+	align-items: flex-end;
 	justify-content: center;
 	width: 100%;
-	height: 100%;
-	padding: 24px 20px 190px;
-	transition: padding-bottom 0.3s ease;
+	height: calc(var(--dd-composer-top) - var(--dd-space-6));
+	padding: 0 var(--dd-page-gutter);
+	transition: height 0.3s ease;
 }
 
 .welcome-wrapper.composer-expanded {
-	padding-bottom: clamp(340px, 34dvh, 420px);
+	height: calc(var(--dd-composer-top-expanded) - var(--dd-space-6));
 }
 
 .welcome-message {
@@ -181,7 +182,7 @@ onBeforeUnmount(() => {
 	width: 48px;
 	height: 48px;
 	place-items: center;
-	margin-bottom: 18px;
+	margin-bottom: var(--dd-space-4);
 	border: 1px solid var(--dd-border);
 	border-radius: 50%;
 	background: var(--dd-surface-muted);
@@ -200,7 +201,7 @@ onBeforeUnmount(() => {
 }
 
 .welcome-message p {
-	margin: 8px 0 0;
+	margin: var(--dd-space-2) 0 0;
 	color: var(--dd-text-secondary);
 	font-size: 15px;
 }
@@ -209,12 +210,13 @@ onBeforeUnmount(() => {
 	flex: 1;
 	min-height: 0;
 	overflow-x: hidden;
-	scrollbar-gutter: stable;
+	/* 两侧都预留滚动条宽度，消息列才能与下方输入框左右对齐 */
+	scrollbar-gutter: stable both-edges;
 }
 
 .scroller::-webkit-scrollbar {
 	display: block;
-	width: 6px;
+	width: var(--dd-scrollbar-size);
 }
 
 .scroller::-webkit-scrollbar-button {
@@ -235,28 +237,12 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 768px) {
-	.welcome-wrapper {
-		padding: 16px 16px 170px;
-	}
-
-	.welcome-wrapper.composer-expanded {
-		padding-bottom: clamp(280px, 38dvh, 340px);
-	}
-
 	.welcome-message p {
 		font-size: 14px;
 	}
 }
 
 @media (max-width: 480px) {
-	.welcome-wrapper {
-		padding-bottom: 150px;
-	}
-
-	.welcome-wrapper.composer-expanded {
-		padding-bottom: clamp(220px, 36dvh, 300px);
-	}
-
 	.welcome-message h1 {
 		font-size: 22px;
 	}

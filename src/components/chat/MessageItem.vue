@@ -180,10 +180,21 @@ const showActions = computed(
 .message-item {
 	display: flex;
 	box-sizing: border-box;
+	/* 滚动条占位已算作页面边距的一部分 */
+	--item-gutter: calc(var(--dd-page-gutter) - var(--dd-scrollbar-size));
 	width: 100%;
-	max-width: var(--dd-content-width);
+	max-width: calc(var(--dd-content-width) + 2 * var(--item-gutter));
 	margin: 0 auto;
-	padding: 12px 16px 28px;
+	padding: 0 var(--item-gutter);
+}
+
+/*
+ * 一问一答是一组：组内 16px，轮次之间 24px。
+ * 回答末尾操作图标下方自带 8px 留白，因此提问上方只需再留 16px。
+ */
+.message-item--user,
+.message-item--system {
+	padding-block: var(--dd-space-4);
 }
 
 .message-item--user,
@@ -196,7 +207,7 @@ const showActions = computed(
 	width: 32px;
 	height: 32px;
 	place-items: center;
-	margin: 6px 12px 0 0;
+	margin-right: var(--dd-space-3);
 	flex-shrink: 0;
 	border: 1px solid var(--dd-border);
 	border-radius: 50%;
@@ -209,10 +220,13 @@ const showActions = computed(
 }
 
 .message-body {
-	position: relative;
 	min-width: 0;
 	max-width: 100%;
-	padding-bottom: 25px;
+}
+
+/* 首行行高 24px、头像 32px，下移 4px 使两者垂直居中对齐 */
+.message-item--assistant .message-body {
+	padding-top: var(--dd-space-1);
 }
 
 .message-item--user .message-body {
@@ -223,16 +237,22 @@ const showActions = computed(
 	display: flex;
 	min-width: 0;
 	flex-direction: column;
-	gap: 8px;
+	gap: var(--dd-space-2);
+}
+
+/* 正文与引用卡片是两组内容：8px gap + 8px = 16px；卡片之间保持 8px */
+.message-content-part:not(.citation-content) + .citation-content,
+.message-content-part + .retrieval-trace {
+	margin-top: var(--dd-space-2);
 }
 
 .message-status {
-	display: inline-flex;
+	display: flex;
 	width: fit-content;
 	align-items: center;
-	gap: 6px;
-	margin: 8px 0 4px;
-	padding: 3px 8px;
+	gap: var(--dd-space-1);
+	margin-top: var(--dd-space-3);
+	padding: var(--dd-space-1) var(--dd-space-2);
 	border: 1px solid transparent;
 	border-radius: 999px;
 	font-size: 12px;
@@ -258,12 +278,11 @@ const showActions = computed(
 	background: currentcolor;
 }
 
+/* 图标四周有 8px 留白：与正文实际相距 16px，左侧负边距让图标与正文左缘对齐 */
 .message-actions {
-	position: absolute;
-	bottom: 2px;
-	left: 0;
 	display: flex;
-	gap: 4px;
+	margin-top: var(--dd-space-2);
+	margin-left: calc(-1 * var(--dd-space-2));
 	opacity: 0;
 	visibility: hidden;
 	transition: opacity 0.2s, visibility 0.2s;
@@ -281,7 +300,7 @@ const showActions = computed(
 	height: 32px;
 	align-items: center;
 	justify-content: center;
-	padding: 5px;
+	padding: var(--dd-space-2);
 	border: 0;
 	border-radius: var(--dd-radius-sm);
 	background: transparent;
@@ -308,9 +327,9 @@ const showActions = computed(
 }
 
 .loading-spinner {
-	width: 15px;
-	height: 15px;
-	margin: 16px 0 5px;
+	width: 16px;
+	height: 16px;
+	margin: var(--dd-space-1) 0;
 	border: 2px solid var(--dd-border);
 	border-top-color: var(--dd-text-secondary);
 	border-radius: 50%;
@@ -318,40 +337,31 @@ const showActions = computed(
 }
 
 @media (max-width: 768px) {
-	.message-item {
-		padding: 10px 12px 26px;
-	}
-
 	.message-actions {
 		opacity: 1;
 		visibility: visible;
 	}
 
+	/* 点击区放大到 40px，图标留白变为 12px，外边距相应收回以保持相同的视觉间距 */
+	.message-actions {
+		margin-block: var(--dd-space-1) calc(-1 * var(--dd-space-1));
+		margin-left: calc(-1 * var(--dd-space-3));
+	}
+
 	.action-button {
 		width: 40px;
 		height: 40px;
+		padding: var(--dd-space-3);
 	}
 }
 
 @media (max-width: 480px) {
-	.message-item {
-		padding-right: 10px;
-		padding-left: 10px;
-	}
-
 	.message-item--user .message-body {
 		max-width: 92%;
 	}
 
 	.avatar-container {
-		width: 28px;
-		height: 28px;
-		margin-right: 8px;
-	}
-
-	.avatar {
-		width: 20px;
-		height: 20px;
+		margin-right: var(--dd-space-2);
 	}
 }
 </style>

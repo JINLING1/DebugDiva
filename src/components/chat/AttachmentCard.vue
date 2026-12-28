@@ -149,8 +149,8 @@ const formatFileSize = (size: number) => {
 .attachment-card {
 	display: flex;
 	align-items: flex-start;
-	gap: 10px;
-	padding: 9px 10px;
+	gap: var(--dd-space-2);
+	padding: var(--dd-space-2);
 	border: 1px solid var(--dd-border);
 	border-radius: var(--dd-radius-md);
 	background: var(--dd-surface-muted);
@@ -198,7 +198,7 @@ const formatFileSize = (size: number) => {
 }
 
 .attachment-heading {
-	gap: 8px;
+	gap: var(--dd-space-2);
 }
 
 .attachment-name {
@@ -214,7 +214,7 @@ const formatFileSize = (size: number) => {
 	display: inline-flex;
 	flex: 0 0 auto;
 	align-items: center;
-	gap: 4px;
+	gap: var(--dd-space-1);
 	color: var(--dd-text-secondary);
 	font-size: 11px;
 }
@@ -237,43 +237,43 @@ const formatFileSize = (size: number) => {
 }
 
 .attachment-meta {
-	gap: 8px;
-	margin: 3px 0 0;
+	gap: var(--dd-space-2);
+	margin: var(--dd-space-1) 0 0;
 	color: var(--dd-text-secondary);
 	font-size: 11px;
 }
 
 .attachment-error {
-	margin: 5px 0 0;
+	margin: var(--dd-space-1) 0 0;
 	color: var(--dd-danger);
 	font-size: 12px;
 }
 
 .attachment-warnings {
-	margin-top: 5px;
+	margin-top: var(--dd-space-1);
 	color: var(--dd-warning);
 	font-size: 11px;
 }
 
 .attachment-warnings ul {
-	padding-left: 16px;
-	margin: 3px 0 0;
+	padding-left: var(--dd-space-4);
+	margin: var(--dd-space-1) 0 0;
 }
 
 .truncated-label {
 	display: inline-block;
-	padding: 1px 5px;
+	padding: 0 var(--dd-space-1);
 	border-radius: 4px;
 	background: color-mix(in srgb, var(--dd-warning) 16%, transparent);
 }
 
 .attachment-actions {
 	flex: 0 0 auto;
-	gap: 4px;
+	gap: var(--dd-space-1);
 }
 
 .attachment-action {
-	padding: 3px 5px;
+	padding: var(--dd-space-1);
 	font: inherit;
 	font-size: 11px;
 	color: var(--dd-text-secondary);

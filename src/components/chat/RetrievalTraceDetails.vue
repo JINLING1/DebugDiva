@@ -82,8 +82,6 @@ const formatScore = (score: number) => (score >= 0.01 ? score.toFixed(2) : score
 .retrieval-trace {
 	box-sizing: border-box;
 	max-width: min(100%, 640px);
-	/* 消息悬停操作栏绝对定位在消息底部，留出空间避免遮挡摘要行 */
-	margin: 4px 0 12px;
 	color: var(--dd-text-secondary);
 	font-size: 12px;
 }
@@ -91,7 +89,7 @@ const formatScore = (score: number) => (score >= 0.01 ? score.toFixed(2) : score
 .retrieval-trace summary {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px 8px;
+	gap: var(--dd-space-1) var(--dd-space-2);
 	width: fit-content;
 	cursor: pointer;
 	user-select: none;
@@ -104,8 +102,8 @@ const formatScore = (score: number) => (score >= 0.01 ? score.toFixed(2) : score
 .trace-fields {
 	display: grid;
 	grid-template-columns: max-content minmax(0, 1fr);
-	gap: 4px 12px;
-	margin: 8px 0 0;
+	gap: var(--dd-space-1) var(--dd-space-3);
+	margin: var(--dd-space-2) 0 0;
 }
 
 .trace-fields dt {
@@ -118,13 +116,13 @@ const formatScore = (score: number) => (score >= 0.01 ? score.toFixed(2) : score
 }
 
 .trace-note {
-	margin: 8px 0 0;
+	margin: var(--dd-space-2) 0 0;
 }
 
 .trace-hits {
 	display: grid;
-	gap: 2px;
-	margin: 8px 0 0;
+	gap: var(--dd-space-1);
+	margin: var(--dd-space-2) 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -132,7 +130,7 @@ const formatScore = (score: number) => (score >= 0.01 ? score.toFixed(2) : score
 .trace-hits li {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0 8px;
+	gap: 0 var(--dd-space-2);
 }
 
 .hit-index {

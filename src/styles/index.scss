@@ -21,6 +21,22 @@
   --dd-radius-sm: 8px;
   --dd-radius-md: 12px;
   --dd-radius-lg: 18px;
+  /*
+   * 间距统一为 4px 的倍数，由外向内逐级缩小：
+   *   页面边距 gutter → 对话轮次 6 → 一轮内的问答与内容分组 4 → 卡片内边距 3 → 组内元素 2 → 标题与附属信息 1
+   * 数值按肉眼看到的距离计算：图标按钮自带的透明内边距要算进去，例如 40px 按钮放 24px 图标，四周各有 8px。
+   */
+  --dd-space-1: 4px;
+  --dd-space-2: 8px;
+  --dd-space-3: 12px;
+  --dd-space-4: 16px;
+  --dd-space-5: 20px;
+  --dd-space-6: 24px;
+  --dd-page-gutter: 24px;
+  --dd-scrollbar-size: 8px;
+  /* 空会话时输入框顶边的位置，欢迎语底边以它为基准，两者间距固定 */
+  --dd-composer-top: 48%;
+  --dd-composer-top-expanded: 44%;
   --dd-content-width: 48rem;
   --dd-sidebar-width: 260px;
   --dd-header-height: 56px;
@@ -44,6 +60,19 @@
   --el-text-color-primary: var(--dd-text);
   --el-text-color-regular: var(--dd-text-secondary);
   --el-text-color-secondary: var(--dd-text-tertiary);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --dd-page-gutter: 16px;
+  }
+}
+
+/* 触屏的滚动条悬浮在内容上，不占宽度 */
+@media (hover: none) {
+  :root {
+    --dd-scrollbar-size: 0px;
+  }
 }
 
 html.dark {

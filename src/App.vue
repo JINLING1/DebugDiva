@@ -97,7 +97,8 @@ onUnmounted(() => {
 .app-header {
   flex: 0 0 var(--dd-header-height);
   height: var(--dd-header-height);
-  padding: 0 16px;
+  /* 按钮内图标四周有 8px 留白，扣除后图标边缘正好落在页面边距上 */
+  padding: 0 calc(var(--dd-page-gutter) - var(--dd-space-2));
   background: var(--dd-bg);
 }
 
@@ -146,16 +147,6 @@ onUnmounted(() => {
   .app-sidebar.is-mobile.is-collapsed {
     transform: translateX(-102%);
     pointer-events: none;
-  }
-
-  .app-header {
-    padding: 0 8px;
-  }
-}
-
-@media (max-width: 480px) {
-  .app-header {
-    padding: 0 4px;
   }
 }
 </style>
