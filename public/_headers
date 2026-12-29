@@ -1,0 +1,7 @@
+# Cloudflare Pages 静态资源响应头（不作用于 Functions 响应）。
+# style-src 需要 'unsafe-inline'：Element Plus 与代码高亮主题会写入内联样式。
+# img-src 不允许外部域名：防止文档中的提示词注入诱导模型输出外链图片，把对话内容带到第三方。
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
