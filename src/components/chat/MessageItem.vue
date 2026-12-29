@@ -180,12 +180,10 @@ const showActions = computed(
 .message-item {
 	display: flex;
 	box-sizing: border-box;
-	/* 滚动条占位已算作页面边距的一部分 */
-	--item-gutter: calc(var(--dd-page-gutter) - var(--dd-scrollbar-size));
-	width: 100%;
-	max-width: calc(var(--dd-content-width) + 2 * var(--item-gutter));
+	/* 按消息列表外框定宽（100cqw 含滚动条），各浏览器滚动条宽度不同也能与输入框对齐 */
+	width: calc(100cqw - 2 * var(--dd-page-gutter));
+	max-width: var(--dd-content-width);
 	margin: 0 auto;
-	padding: 0 var(--item-gutter);
 }
 
 /*

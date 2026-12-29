@@ -112,7 +112,9 @@ onMounted(render);
  * 正文排版：标题与上一节相距 24px、与所属内容相距 8px；普通内容块相距 12px；列表项相距 4px。
  * 首尾不留外边距，避免与气泡或卡片的内边距叠加。
  */
-.message-content :deep(:is(p, ul, ol, blockquote, pre, table, hr, .code-block-wrapper)) {
+/* 类名单独成一条：写进 :is() 会抬高整组的优先级，盖过下面的嵌套列表间距 */
+.message-content :deep(:is(p, ul, ol, blockquote, pre, table, hr)),
+.message-content :deep(.code-block-wrapper) {
   margin: 0 0 var(--dd-space-3);
 }
 
@@ -136,8 +138,9 @@ onMounted(render);
   color: var(--dd-text-secondary);
 }
 
+/* 子列表前面的文字不是元素，子列表仍会匹配 :first-child，需排除才能保留它的上间距 */
 .message-content > div > :deep(:first-child),
-.message-content :deep(:is(li, blockquote) > :first-child) {
+.message-content :deep(:is(li, blockquote) > :first-child:not(ul, ol)) {
   margin-top: 0;
 }
 

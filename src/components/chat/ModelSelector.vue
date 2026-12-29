@@ -68,6 +68,12 @@ const handleChange = (event: Event) => {
 	box-shadow: inset 0 0 0 1px var(--dd-border);
 }
 
+/* 高对比度模式会去掉阴影，但会把透明轮廓显示出来，用它保留焦点提示 */
+.mode-select:focus-visible {
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+}
+
 .mode-select:disabled {
 	cursor: not-allowed;
 	opacity: 0.6;
